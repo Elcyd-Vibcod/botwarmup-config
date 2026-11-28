@@ -1,0 +1,6 @@
+{
+  "lock": { "on": false, "title": "", "msg": "", "btn": "", "url": "" },
+  "announce": { "id": "", "title": "", "msg": "", "btn": "", "url": "" },
+  "min": 0,
+  "updateUrl": ""
+}
