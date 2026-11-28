@@ -1,6 +1,0 @@
-{
-  "lock": { "on": false, "title": "", "msg": "", "btn": "", "url": "" },
-  "announce": { "id": "test2", "title": "Admin announcement", "msg": "Test 2: this should only appear on the homepage, not on the setup screen.", "btn": "", "url": "" },
-  "min": 0,
-  "updateUrl": ""
-}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>WarmUp Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8ff;font-family:-apple-system,system-ui,sans-serif;color:#101828;padding:18px 16px 60px}
+.w{max-width:480px;margin:0 auto}h1{font-size:22px;margin:6px 0 2px}p.s{margin:0 0 16px;color:#667085;font-size:14px}
+.c{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(35,70,140,.08)}
+.c h2{font-size:13px;letter-spacing:.5px;color:#2f6fe4;margin:0 0 12px;text-transform:uppercase}
+label{display:block;font-size:13px;color:#475467;margin:10px 0 5px}
+input,textarea,select{width:100%;border:1.5px solid #e4eaf5;border-radius:12px;padding:12px;font-size:16px;background:#fafcff;color:#101828;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+.r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0}
+.sw i{position:absolute;inset:0;background:#d0d5dd;border-radius:99px;transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sw input:checked+i{background:#4580f0}.sw input:checked+i:after{left:25px}
+button{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:600;background:linear-gradient(180deg,#5b97ff,#4580f0);color:#fff;box-shadow:0 6px 16px rgba(69,128,240,.3);margin-top:8px;font-family:inherit}
+button.g{background:#eef4ff;color:#2f6fe4;box-shadow:none}button.d{background:#fff0f0;color:#d92d20;box-shadow:none}
+#msg{position:fixed;left:16px;right:16px;bottom:18px;max-width:448px;margin:auto;background:#101828;color:#fff;border-radius:14px;padding:13px 16px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}#msg.on{opacity:1;transform:none}
+.hide{display:none}
+</style></head><body><div class="w">
+<div id="login"><h1>WarmUp Admin</h1><p class="s">Enter your admin key.</p><div class="c"><label>Admin key</label><input id="key" type="password" autocomplete="current-password" placeholder="Admin key"><button id="go">Sign in</button></div></div>
+<div id="app" class="hide"><h1>WarmUp Admin</h1><p class="s">Changes reach every app within a minute.</p>
+<div class="c"><h2>Access</h2><label>Mode</label><select id="mode"><option value="free">Free</option><option value="paid">Paid (locks everyone)</option></select>
+<label>Price shown to users</label><input id="price" placeholder="e.g. $4.99 or ₱250"><div class="r" style="margin-top:14px"><b>Lock the app for everyone</b><label class="sw" style="margin:0"><input id="lockOn" type="checkbox"><i></i></label></div></div>
+<div class="c"><h2>Lock / paid screen</h2><label>Title</label><input id="lockTitle" placeholder="WarmUp is now a paid app"><label>Message</label><textarea id="lockMsg"></textarea><label>Button text</label><input id="lockBtn" placeholder="Get access"><label>Button link (https://)</label><input id="lockUrl" inputmode="url" placeholder="https://"></div>
+<div class="c"><h2>Announcement</h2><label>Title</label><input id="anTitle" placeholder="Admin announcement"><label>Message</label><textarea id="anMsg"></textarea><label>Button text (optional)</label><input id="anBtn" placeholder="Join Discord"><label>Button link (optional)</label><input id="anUrl" inputmode="url" placeholder="https://"><button id="send">Send announcement now</button><button id="clear" class="g">Clear announcement</button></div>
+<div class="c"><h2>Updates</h2><label>Minimum app version</label><input id="min" inputmode="numeric" placeholder="0"><label>Update link (https://)</label><input id="upd" inputmode="url" placeholder="https://"></div>
+<button id="save">Save changes</button><button id="out" class="g">Sign out</button></div>
+<div id="msg"></div></div>
+<script>
+const U='https://gfccbdmtxeaxkrbmaffo.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdmY2NiZG10eGVheGtyYm1hZmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjUzNDIsImV4cCI6MjExMTQ0MTM0Mn0.BjPQqtUcWrivqkcn-K9O36T4nOy10D4wcmrR7rKJbNY';
+const H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},$=i=>document.getElementById(i);let pw='',cfg={};
+function toast(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),2600)}
+async function rpc(f,b){const r=await fetch(U+'/rest/v1/rpc/'+f,{method:'POST',headers:H,body:JSON.stringify(b)});if(!r.ok)throw new Error('Network error');return r.json()}
+function fill(){const L=cfg.lock||{},A=cfg.announce||{};$('mode').value=cfg.mode==='paid'?'paid':'free';$('price').value=cfg.price||'';$('lockOn').checked=!!L.on;$('lockTitle').value=L.title||'';$('lockMsg').value=L.msg||'';$('lockBtn').value=L.btn||'';$('lockUrl').value=L.url||'';$('anTitle').value=A.title||'';$('anMsg').value=A.msg||'';$('anBtn').value=A.btn||'';$('anUrl').value=A.url||'';$('min').value=cfg.min||0;$('upd').value=cfg.updateUrl||''}
+function read(){const A=cfg.announce||{};return{mode:$('mode').value,price:$('price').value.trim(),lock:{on:$('lockOn').checked,title:$('lockTitle').value.trim(),msg:$('lockMsg').value.trim(),btn:$('lockBtn').value.trim(),url:$('lockUrl').value.trim()},announce:{id:A.id||'',title:$('anTitle').value.trim(),msg:$('anMsg').value.trim(),btn:$('anBtn').value.trim(),url:$('anUrl').value.trim()},min:+$('min').value||0,updateUrl:$('upd').value.trim()}}
+async function load(){const r=await fetch(U+'/rest/v1/app_config?id=eq.1&select=data',{headers:H,cache:'no-store'});const a=await r.json();cfg=(a[0]&&a[0].data)||{};fill()}
+async function save(d,ok){try{const r=await rpc('admin_set',{pw,d});if(r===true){cfg=d;toast(ok||'Saved')}else toast('Not allowed')}catch(e){toast('Could not save. Check your connection.')}}
+async function enter(k){try{const r=await rpc('admin_check',{pw:k});if(r!==true){toast('Wrong key');return false}}catch(e){toast('No connection');return false}pw=k;try{localStorage.setItem('wuk',k)}catch(e){}$('login').classList.add('hide');$('app').classList.remove('hide');await load();return true}
+$('go').onclick=()=>enter($('key').value.trim());$('key').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('save').onclick=()=>save(read());
+$('send').onclick=()=>{const d=read();if(!d.announce.title&&!d.announce.msg){toast('Write a title or message first');return}d.announce.id=String(Date.now());save(d,'Announcement sent');};
+$('clear').onclick=()=>{const d=read();d.announce={id:'',title:'',msg:'',btn:'',url:''};save(d,'Announcement cleared').then(fill)};
+$('out').onclick=()=>{try{localStorage.removeItem('wuk')}catch(e){}location.reload()};
+try{const k=localStorage.getItem('wuk');if(k)enter(k)}catch(e){}
+</script></body></html>
